@@ -43,6 +43,7 @@
   .sheetbar { display: flex; gap: 6px; margin-bottom: 12px; }
   .sheetbar button { flex: 1; border: 0; background: #E9E9ED; border-radius: 12px; padding: 8px 4px 7px; font-family: inherit; cursor: pointer; color: var(--secondary); line-height: 1.25; }
   .sheetbar button b { display: block; font-size: 13.5px; font-weight: 700; }
+  .sheetbar button em { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; margin-top: 1px; }
   .sheetbar button span { display: block; font-size: 10.5px; font-weight: 500; opacity: .85; }
   .sheetbar button.on { background: var(--navy); color: #fff; }
 
@@ -269,7 +270,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.17.1';
+  const APP_VERSION = '2.18.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -405,6 +406,7 @@
   }
   const SHEET_NAMES = ['今年分', '翌年分', '翌々年分'];
   function sheetName(sh) { const i = state.activeList.findIndex(x => x.id === sh.id); return i >= 0 && i < 3 ? SHEET_NAMES[i] : `${fromISO(sh.period_end).getFullYear()}年分`; }
+  const useYear = (sh) => fromISO(sh.period_end).getFullYear();
   const sheetSpan = (sh) => { const a = fromISO(sh.period_start), b = fromISO(sh.period_end); return `${a.getFullYear() % 100}/${a.getMonth() + 1}〜${b.getFullYear() % 100}/${b.getMonth() + 1}`; };
   const isCurrentSheet = () => state.activeList[0] && state.settings.id === state.activeList[0].id;
   async function saveSheet(patch) {
@@ -427,7 +429,7 @@
 
   function sheetBarHTML() {
     return `<div class="sheetbar">${state.activeList.slice(0, 3).map((sh, i) =>
-      `<button data-sheet="${esc(sh.id)}" class="${sh.id === state.settings.id ? 'on' : ''}"><b>${SHEET_NAMES[i]}</b><span>${sheetSpan(sh)}</span></button>`).join('')}</div>`;
+      `<button data-sheet="${esc(sh.id)}" class="${sh.id === state.settings.id ? 'on' : ''}"><b>${SHEET_NAMES[i]}</b><em>（${useYear(sh)}年利用分）</em><span>${sheetSpan(sh)}</span></button>`).join('')}</div>`;
   }
   function bindSheetBar(root, rerender) {
     root.querySelectorAll('[data-sheet]').forEach(b => b.onclick = async () => {
@@ -735,7 +737,7 @@
           <div class="acts"><a class="lk" href="${ANA_LS_URL}" target="_blank" rel="noopener noreferrer">実績を確認</a><button class="go" id="remTap">${ymShort(rem.ym)}末の累計を記録</button></div>
         </div>` : rem ? `<div class="msg calm tap" id="remTap"><span style="flex:1;">${esc(rem.title)}。${esc(rem.sub)}</span><span class="chev">›</span></div>` : ''}
       <div class="hero">
-        <div class="lbl">${sheetName(state.settings)}　${f.latest ? `${mdLabel(f.latest.date)} 時点の累計利用額` : (f.beforeStart ? `${mdLabel(state.settings.period_start)}から開始` : 'まだ記録がありません')}</div>
+        <div class="lbl">${sheetName(state.settings)}（${useYear(state.settings)}年利用分）　${f.latest ? `${mdLabel(f.latest.date)} 時点の累計利用額` : (f.beforeStart ? `${mdLabel(state.settings.period_start)}から開始` : 'まだ記録がありません')}</div>
         <div class="big">${man(f.official)}<small>円</small></div>
         ${f.pending ? `<div class="sub" style="margin-bottom:2px;">＋反映待ち ${man(f.pending)}円（込みで ${man(f.cur)}円）</div>` : ''}
         <div class="sub">あと <b>${man(f.remain)}円</b> で${man(f.target)}円</div>
