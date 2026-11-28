@@ -58,12 +58,12 @@
   .refl-status .nowline { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.25); }
   .refl-sec { font-size: 13px; font-weight: 700; color: var(--secondary); margin: 18px 4px 8px; }
   .refl-wrap { background: var(--card); border-radius: 14px; overflow: hidden; margin-bottom: 4px; }
-  table.refl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; table-layout: fixed; }
-  table.refl th:first-child, table.refl td:first-child { width: 29%; }
+  table.refl { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+  table.refl th:first-child, table.refl td:first-child { width: 27%; }
   table.refl.two th:first-child, table.refl.two td:first-child { width: 32%; }
   table.refl th { background: rgba(11,61,145,.07); font-size: 11.5px; font-weight: 700; color: var(--secondary); text-align: left; padding: 8px 8px; }
-  table.refl td { padding: 9px 8px; border-top: .5px solid var(--sep); word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
-  table.refl td:first-child { white-space: nowrap; }
+  table.refl td { padding: 9px 6px; border-top: .5px solid var(--sep); word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
+  table.refl td:first-child .dt { white-space: nowrap; }
   table.refl td:first-child { font-weight: 700; }
   table.refl tr.past td { color: var(--tertiary); }
   table.refl tr.next td { background: rgba(21,86,184,.10); color: #0B3D91; font-weight: 700; }
@@ -72,6 +72,10 @@
   table.refl th.act, table.refl td.act { width: 19%; text-align: right; }
   table.refl td.act { cursor: pointer; white-space: nowrap; }
   table.refl td.act b { font-weight: 700; color: var(--ink); }
+  table.refl td.act b, table.refl td.act small { display: block; }
+  table.refl td.act small { font-size: 10.5px; font-weight: 600; color: var(--secondary); margin-top: 1px; }
+  table.refl td.act small.d { color: #1556B8; }
+  table.refl td.act small.g { color: #16A34A; }
   table.refl tr.past td.act b { color: var(--secondary); }
   table.refl td.act i { font-style: normal; display: inline-block; width: 26px; height: 22px; line-height: 22px; text-align: center; border-radius: 7px; background: rgba(11,61,145,.07); color: #1556B8; font-weight: 700; }
   .refl-hint { font-size: 11.5px; color: var(--tertiary); margin: 6px 4px 0; line-height: 1.5; }
@@ -277,7 +281,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.19.0';
+  const APP_VERSION = '2.20.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -925,9 +929,9 @@
   // 年間決済額は原則、翌年1月末までに出そろう。
   function reflRows(Y) {
     const eom = (y, m) => new Date(y, m, 0).getDate();   // m: 1-12
-    const rows = [{ due: `${Y}-01-31`, card: '―', pay: `${Y - 1}/12/16〜<br>12/31` }];
+    const rows = [{ due: `${Y}-01-31`, card: '―', pay: `${Y - 1}/12/16<br>〜12/31` }];
     for (let m = 2; m <= 12; m++) {
-      const card = m === 2 ? `${Y - 1}/12/16〜<br>${Y}/1/15` : `${m - 2}/16〜${m - 1}/15`;
+      const card = m === 2 ? `${Y - 1}/12/16<br>〜${Y}/1/15` : `${m - 2}/16〜${m - 1}/15`;
       rows.push({ due: `${Y}-${String(m).padStart(2, '0')}-${eom(Y, m)}`, card, pay: `${m - 1}/1〜${m - 1}/${eom(Y, m - 1)}`,
         cardTo: `${m - 1}/15`, payTo: `${m - 1}月末` });
     }
@@ -960,7 +964,16 @@
       status = `<b>次の反映は ${dueLabel(r.due)} まで（あと${days}日）</b><span>ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')}</span><span class="nowline">${now}</span>`;
     }
     const acts = state.prefs.refl_actuals || {};
-    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td>${dueLabel(r.due)}${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${acts[r.due] != null ? `<b>${man(acts[r.due])}</b>` : '<i>＋</i>'}</td></tr>`).join('');
+    const ysh = state.sheets.find(x => fromISO(x.period_end).getFullYear() === Y);
+    const target = ysh && ysh.target_amount ? ysh.target_amount : 3000000;
+    const actCell = (r, i) => {
+      const v = acts[r.due]; if (v == null) return '<i>＋</i>';
+      const p = rows.slice(0, i).reverse().find(x => acts[x.due] != null);
+      const diff = p ? `<small class="d">${signMan(v - acts[p.due])}</small>` : '';
+      const left = v >= target ? '<small class="g">達成</small>' : `<small>あと${man(target - v)}</small>`;
+      return `<b>${man(v)}</b>${diff}${left}`;
+    };
+    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td><span class="dt">${dueLabel(r.due)}</span>${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${actCell(r, i)}</td></tr>`).join('');
     const close = [[start, '年間集計開始'], [end, '年間集計終了'], [`${Y}-12-16`, '次年度の集計開始'], [`${Y + 1}-01-31`, '年間決済額の最終反映期限']]
       .map(([d, k]) => `<tr class="${d < t ? 'past' : ''}"><td>${dueLabel(d)}</td><td>${k}</td></tr>`).join('');
     const yb = `<div class="sheetbar">${ys.map(y => `<button data-ry="${y}" class="${y === Y ? 'on' : ''}"><b>${y}年利用分</b><span>${(y - 1) % 100}/12/16〜${y % 100}/12/15</span></button>`).join('')}</div>`;
@@ -969,7 +982,7 @@
       <div class="card refl-status">${status}</div>
       <div class="refl-sec">反映期限と、その日までに反映される利用分</div>
       <div class="refl-wrap"><table class="refl"><thead><tr><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th><th class="act">確認した<br>実績</th></tr></thead><tbody>${tr}</tbody></table></div>
-      <div class="refl-hint">右の欄をタップすると、反映期限のあとに確認した利用実績（累計）を書きこめます。</div>
+      <div class="refl-hint">右の欄をタップすると、反映期限のあとに確認した利用実績（累計）を書きこめます。下に前回からの増えた分と、目標（${man(target)}円）まであといくらかが出ます。</div>
       <div class="refl-sec">年間実績の締め・確定</div>
       <div class="refl-wrap"><table class="refl two"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>${close}</tbody></table></div>
       <div class="refl-note">
