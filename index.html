@@ -47,6 +47,29 @@
   .sheetbar button.on { background: var(--navy); color: #fff; }
 
   .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  /* 反映スケジュール */
+  .refl-head .rh-y { font-size: 22px; font-weight: 800; }
+  .refl-head .rh-p { font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .refl-head .rh-n { font-size: 12px; color: var(--secondary); margin-top: 4px; }
+  .refl-status { background: linear-gradient(135deg, #0B3D91, #1556B8); color: #fff; }
+  .refl-status b { display: block; font-size: 17px; margin-bottom: 6px; }
+  .refl-status span { display: block; font-size: 13px; opacity: .92; line-height: 1.6; }
+  .refl-status .nowline { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.25); }
+  .refl-sec { font-size: 13px; font-weight: 700; color: var(--secondary); margin: 18px 4px 8px; }
+  .refl-wrap { background: var(--card); border-radius: 14px; overflow: hidden; margin-bottom: 4px; }
+  table.refl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+  table.refl th:first-child, table.refl td:first-child { width: 32%; }
+  table.refl th { background: rgba(11,61,145,.07); font-size: 11.5px; font-weight: 700; color: var(--secondary); text-align: left; padding: 8px 8px; }
+  table.refl td { padding: 9px 8px; border-top: .5px solid var(--sep); word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
+  table.refl td:first-child { white-space: nowrap; }
+  table.refl td:first-child { font-weight: 700; }
+  table.refl tr.past td { color: var(--tertiary); }
+  table.refl tr.next td { background: rgba(21,86,184,.10); color: #0B3D91; font-weight: 700; }
+  table.refl tr.last td { border-top: 1.5px solid rgba(11,61,145,.25); }
+  table.refl td em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #fff; background: #1556B8; border-radius: 6px; padding: 1px 5px; margin-left: 5px; vertical-align: 1px; }
+  table.refl td em.ok { background: none; color: var(--tertiary); padding: 0; }
+  table.refl.two td:first-child { width: 32%; }
+  .refl-note { font-size: 12px; color: var(--secondary); line-height: 1.8; margin: 14px 4px 8px; }
   .tap { cursor: pointer; }
   .sec-label { font-size: 12px; font-weight: 600; color: var(--secondary); margin: 6px 2px 8px; }
 
@@ -210,6 +233,10 @@
     <div class="navbar"><span style="width:34px;"></span><span class="title">予定</span><button class="icon-btn" id="planAdd" aria-label="予定を追加">＋</button></div>
     <div class="scroll" id="planScroll"></div>
   </div>
+  <div id="view-refl" class="view">
+    <div class="navbar"><span style="width:34px;"></span><span class="title">反映スケジュール</span><span style="width:34px;"></span></div>
+    <div class="scroll" id="reflScroll"></div>
+  </div>
   <div id="view-tasks" class="view">
     <div class="navbar"><span style="width:34px;"></span><span class="title">やること</span><span style="width:34px;"></span></div>
     <div class="scroll" id="tasksScroll"></div>
@@ -223,6 +250,7 @@
     <button class="tab active" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 9v11h5v-6h6v6h5V9z"/></svg><span>ホーム</span></button>
     <button class="tab" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><span>記録</span></button>
     <button class="tab" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4M8.5 14.5l2.2 2.2 4.8-4.8"/></svg><span>予定</span></button>
+    <button class="tab" data-v="refl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/><path d="M3.5 4.5v4h4"/></svg><span>反映</span></button>
     <button class="tab" data-v="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>やること</span></button>
     <button class="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>設定</span></button>
   </div>
@@ -241,7 +269,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.16.0';
+  const APP_VERSION = '2.17.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -882,6 +910,68 @@
   }
 
   // ===================== 予定（毎月確実に払う分） =====================
+  // ===================== 反映スケジュール =====================
+  // ルール：集計は前年12/16〜当年12/15。ANAカードは毎月16日〜翌月15日の利用分が、その翌月末までに反映。
+  // ANA Payは毎月1日〜末日の利用分が翌月末までに反映（12月は15日まで／16日以降で集計年が切りかわる）。
+  // 年間決済額は原則、翌年1月末までに出そろう。
+  function reflRows(Y) {
+    const eom = (y, m) => new Date(y, m, 0).getDate();   // m: 1-12
+    const rows = [{ due: `${Y}-01-31`, card: '―', pay: `${Y - 1}/12/16〜<br>12/31` }];
+    for (let m = 2; m <= 12; m++) {
+      const card = m === 2 ? `${Y - 1}/12/16〜<br>${Y}/1/15` : `${m - 2}/16〜${m - 1}/15`;
+      rows.push({ due: `${Y}-${String(m).padStart(2, '0')}-${eom(Y, m)}`, card, pay: `${m - 1}/1〜${m - 1}/${eom(Y, m - 1)}`,
+        cardTo: `${m - 1}/15`, payTo: `${m - 1}月末` });
+    }
+    rows.push({ due: `${Y + 1}-01-31`, card: '11/16〜12/15', pay: '12/1〜12/15', cardTo: '12/15', payTo: '12/15', last: true });
+    rows[0].cardTo = null; rows[0].payTo = `${Y - 1}/12/31`;
+    return rows;
+  }
+  const dueLabel = (iso) => { const d = fromISO(iso); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+  let reflY = null;
+  function reflYears() {
+    const t = todayISO(), y = +t.slice(0, 4), Yc = t.slice(5) >= '12-16' ? y + 1 : y;   // いま集計中の年
+    const ys = [Yc, Yc + 1];
+    if (t <= `${Yc}-01-31`) ys.unshift(Yc - 1);   // 前の年の分がまだ反映途中（1月末まで）
+    return { ys, Yc };
+  }
+  function renderRefl() {
+    const t = todayISO(), { ys, Yc } = reflYears();
+    if (!ys.includes(reflY)) reflY = ys[0] === Yc - 1 ? Yc - 1 : Yc;   // 1月は、前の年の最終反映を先に見せる
+    const Y = reflY;
+    const rows = reflRows(Y), start = `${Y - 1}-12-16`, end = `${Y}-12-15`;
+    const nextI = rows.findIndex(r => r.due >= t);
+    const doneRows = rows.filter(r => r.due < t);
+    const lastDone = doneRows[doneRows.length - 1];
+    let status;
+    if (t < start) status = `<b>まだ集計前です</b><span>${dueLabel(start)} から集計が始まります。最初の反映は ${dueLabel(rows[0].due)} までです。</span>`;
+    else if (nextI < 0) status = `<b>年間決済額は出そろいました</b><span>${dueLabel(rows[rows.length - 1].due)} が最終反映期限でした（遅れたデータは次年度扱いになることがあります）。</span>`;
+    else {
+      const r = rows[nextI], days = Math.round((fromISO(r.due) - fromISO(t)) / 86400000);
+      const now = lastDone ? `いま反映ずみ：ANAカード ${lastDone.cardTo ? '〜' + lastDone.cardTo + ' 利用分' : 'まだなし'}・ANA Pay 〜${lastDone.payTo} 利用分` : 'まだ反映された分はありません';
+      status = `<b>次の反映は ${dueLabel(r.due)} まで（あと${days}日）</b><span>ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')}</span><span class="nowline">${now}</span>`;
+    }
+    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td>${dueLabel(r.due)}${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td></tr>`).join('');
+    const close = [[start, '年間集計開始'], [end, '年間集計終了'], [`${Y}-12-16`, '次年度の集計開始'], [`${Y + 1}-01-31`, '年間決済額の最終反映期限']]
+      .map(([d, k]) => `<tr class="${d < t ? 'past' : ''}"><td>${dueLabel(d)}</td><td>${k}</td></tr>`).join('');
+    const yb = `<div class="sheetbar">${ys.map(y => `<button data-ry="${y}" class="${y === Y ? 'on' : ''}"><b>${y}年利用分</b><span>${(y - 1) % 100}/12/16〜${y % 100}/12/15</span></button>`).join('')}</div>`;
+    $('#reflScroll').innerHTML = yb + `
+      <div class="card refl-head"><div class="rh-y">${Y}年利用分</div><div class="rh-p">${dueLabel(start)}〜${dueLabel(end)}</div><div class="rh-n">${Y + 1}年度プレミアムステイタスに向けた集計期間</div></div>
+      <div class="card refl-status">${status}</div>
+      <div class="refl-sec">反映期限と、その日までに反映される利用分</div>
+      <div class="refl-wrap"><table class="refl"><thead><tr><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th></tr></thead><tbody>${tr}</tbody></table></div>
+      <div class="refl-sec">年間実績の締め・確定</div>
+      <div class="refl-wrap"><table class="refl two"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>${close}</tbody></table></div>
+      <div class="refl-note">
+        ・集計期間は前年12/16〜当年12/15。<br>
+        ・ANAカードは、毎月16日〜翌月15日の利用分が、その翌月末までに反映。<br>
+        ・ANA Payは、毎月1日〜末日の利用分が、翌月末までに反映。12月分は15日までと16日以降で集計年が切りかわります。<br>
+        ・年間決済額は、原則として翌年1月末までに出そろいます。正式な確定日は公表されておらず、売上データの到着が遅れると次年度扱いになることがあります。<br>
+        ・ANAアメックスは持っていないので、集計対象から除外しています。<br>
+        ・出典：ANA公式「ライフソリューションサービスご利用実績確認について」
+      </div>`;
+    $('#reflScroll').querySelectorAll('[data-ry]').forEach(b => b.onclick = () => { reflY = +b.dataset.ry; renderRefl(); });
+  }
+
   function renderPlan() {
     const bar = sheetBarHTML();
     const pl = planMonths();
@@ -1241,7 +1331,7 @@
   $('#planAdd').onclick = () => openFixedSheet(null);
 
   // ===================== nav =====================
-  const RENDER = { home: renderHome, log: renderLog, plan: renderPlan, tasks: renderTasks, settings: renderSettings };
+  const RENDER = { home: renderHome, log: renderLog, plan: renderPlan, refl: renderRefl, tasks: renderTasks, settings: renderSettings };
   let currentView = 'home';
   function renderAll() { RENDER[currentView](); if (currentView !== 'home') renderHome(); }
   function switchView(v) {
