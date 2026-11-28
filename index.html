@@ -69,11 +69,11 @@
   table.refl tr.next td { background: rgba(21,86,184,.10); color: #0B3D91; font-weight: 700; }
   table.refl tr.last td { border-top: 1.5px solid rgba(11,61,145,.25); }
   table.refl td em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #fff; background: #1556B8; border-radius: 6px; padding: 1px 5px; margin-left: 5px; vertical-align: 1px; }
-  table.refl th.act, table.refl td.act { width: 19%; text-align: right; }
+  table.refl th.act, table.refl td.act { width: 22%; text-align: right; }
   table.refl td.act { cursor: pointer; white-space: nowrap; }
   table.refl td.act b { font-weight: 700; color: var(--ink); }
   table.refl td.act b, table.refl td.act small { display: block; }
-  table.refl td.act small { font-size: 10.5px; font-weight: 600; color: var(--secondary); margin-top: 1px; }
+  table.refl td.act small { font-size: 10px; font-weight: 600; color: var(--secondary); margin-top: 1px; }
   table.refl td.act small.d { color: #1556B8; }
   table.refl td.act small.g { color: #16A34A; }
   table.refl tr.past td.act b { color: var(--secondary); }
@@ -281,7 +281,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.20.0';
+  const APP_VERSION = '2.20.1';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -969,9 +969,9 @@
     const actCell = (r, i) => {
       const v = acts[r.due]; if (v == null) return '<i>＋</i>';
       const p = rows.slice(0, i).reverse().find(x => acts[x.due] != null);
-      const diff = p ? `<small class="d">${signMan(v - acts[p.due])}</small>` : '';
-      const left = v >= target ? '<small class="g">達成</small>' : `<small>あと${man(target - v)}</small>`;
-      return `<b>${man(v)}</b>${diff}${left}`;
+      const diff = p ? `<small class="d">${signYen(v - acts[p.due])}</small>` : '';
+      const left = v >= target ? '<small class="g">達成</small>' : `<small>あと${yen(target - v)}</small>`;
+      return `<b>${yen(v)}</b>${diff}${left}`;
     };
     const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td><span class="dt">${dueLabel(r.due)}</span>${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${actCell(r, i)}</td></tr>`).join('');
     const close = [[start, '年間集計開始'], [end, '年間集計終了'], [`${Y}-12-16`, '次年度の集計開始'], [`${Y + 1}-01-31`, '年間決済額の最終反映期限']]
@@ -982,7 +982,7 @@
       <div class="card refl-status">${status}</div>
       <div class="refl-sec">反映期限と、その日までに反映される利用分</div>
       <div class="refl-wrap"><table class="refl"><thead><tr><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th><th class="act">確認した<br>実績</th></tr></thead><tbody>${tr}</tbody></table></div>
-      <div class="refl-hint">右の欄をタップすると、反映期限のあとに確認した利用実績（累計）を書きこめます。下に前回からの増えた分と、目標（${man(target)}円）まであといくらかが出ます。</div>
+      <div class="refl-hint">右の欄をタップすると、反映期限のあとに確認した利用実績（累計）を書きこめます。下に前回からの増えた分と、目標（${yen(target)}円）まであといくらかが出ます。</div>
       <div class="refl-sec">年間実績の締め・確定</div>
       <div class="refl-wrap"><table class="refl two"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>${close}</tbody></table></div>
       <div class="refl-note">
@@ -996,25 +996,28 @@
     $('#reflScroll').querySelectorAll('[data-ry]').forEach(b => b.onclick = () => { reflY = +b.dataset.ry; renderRefl(); });
     $('#reflScroll').querySelectorAll('td.act').forEach(td => td.onclick = () => openActSheet(td.dataset.due, rows));
   }
+  const yen = (n) => (n || 0).toLocaleString('ja-JP');
+  const signYen = (n) => (n >= 0 ? '+' : '−') + yen(Math.abs(n));
   function openActSheet(due, rows) {
     const acts = state.prefs.refl_actuals || {}, cur = acts[due];
     const r = rows.find(x => x.due === due), i = rows.indexOf(r);
     const prev = rows.slice(0, i).reverse().find(x => acts[x.due] != null);
     openSheet(`${dueLabel(due)} 反映分の実績`, `
       <div class="field"><label>確認した利用実績（累計）</label>
-        <div class="inwrap"><input type="number" class="big" inputmode="decimal" step="0.1" id="ra" value="${cur != null ? yenToMan(cur) : ''}" placeholder="0"><span class="unit">万円</span></div>
-        <div class="prev-note" id="raNote">${prev ? `前回（${dueLabel(prev.due)} 反映分）は ${man(acts[prev.due])}円` : 'ANAの利用実績照会に出ている累計をそのまま入力'}</div>
+        <div class="inwrap"><input type="number" class="big" inputmode="numeric" step="1" id="ra" value="${cur != null ? cur : ''}" placeholder="0"><span class="unit">円</span></div>
+        <div class="prev-note" id="raNote">${prev ? `前回（${dueLabel(prev.due)} 反映分）は ${yen(acts[prev.due])}円` : 'ANAの利用実績照会に出ている累計を1円単位でそのまま入力'}</div>
         <div class="hint">この時点で反映される分：ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')}</div>
         ${lsLinkHTML(true)}
       </div>
       ${cur != null ? `<button class="del-btn" id="raDel">この実績を消す</button>` : ''}
     `, async () => {
       const raw = $('#ra').value.trim();
-      if (raw === '' || !validMoney(manToYen(raw))) { toast('金額を入れてください'); return false; }
-      await saveActs({ ...acts, [due]: manToYen(raw) }); renderRefl(); toast('記録しました');
+      const val = Math.round(parseNum(raw));
+      if (raw === '' || !validMoney(val)) { toast('金額を入れてください'); return false; }
+      await saveActs({ ...acts, [due]: val }); renderRefl(); toast('記録しました');
     });
     const inp = $('#ra');
-    if (prev) inp.oninput = () => { const d = manToYen(inp.value) - acts[prev.due]; $('#raNote').innerHTML = `前回（${dueLabel(prev.due)} 反映分）は ${man(acts[prev.due])}円 → 今回 <b>${signMan(d)}円</b>`; };
+    if (prev) inp.oninput = () => { const d = Math.round(parseNum(inp.value)) - acts[prev.due]; $('#raNote').innerHTML = `前回（${dueLabel(prev.due)} 反映分）は ${yen(acts[prev.due])}円 → 今回 <b>${signYen(d)}円</b>`; };
     const db = $('#raDel');
     if (db) db.onclick = async () => { if (!(await uiAsk('この実績を消しますか？', '消す'))) return; closeSheet(); const n = { ...acts }; delete n[due]; await saveActs(n); renderRefl(); toast('消しました'); };
     if (cur == null) setTimeout(() => inp.focus(), 350);
