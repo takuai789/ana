@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="300万メーター" />
+<meta name="apple-mobile-web-app-title" content="ANA mission 300" />
 <meta name="theme-color" content="#0B308E" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230B308E'/%3E%3Cstop offset='1' stop-color='%2300AFF0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='34' font-family='Arial,sans-serif' font-size='44' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central'%3E3%3C/text%3E%3C/svg%3E" />
-<title>300万メーター</title>
+<title>ANA mission 300</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -199,7 +199,7 @@
 <body>
 <div id="app">
   <div id="view-home" class="view active">
-    <div class="navbar"><span class="lead" id="homeLead"></span><span class="title">300万メーター</span><button class="icon-btn" id="homeAdd" aria-label="記録する">＋</button></div>
+    <div class="navbar"><span class="lead" id="homeLead"></span><span class="title">ANA mission 300</span><button class="icon-btn" id="homeAdd" aria-label="記録する">＋</button></div>
     <div class="scroll" id="homeScroll"></div>
   </div>
   <div id="view-log" class="view">
@@ -241,7 +241,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.15.0';
+  const APP_VERSION = '2.16.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -1044,7 +1044,7 @@
   function backupJSON() {
     return JSON.stringify({ schema: SCHEMA, exportedAt: new Date().toISOString(), prefs: state.prefs, sheets: state.sheets, snapshots: state.allSnaps, fixed: state.allFixed, tasks: state.allTasks, oneoffs: state.allOneoffs }, null, 2);
   }
-  const backupName = () => `300万メーター_${todayISO()}.json`;
+  const backupName = () => `ANA mission 300_${todayISO()}.json`;
   async function markBackedUp(msg) {
     state.prefs = { ...state.prefs, last_backup: now(), backup_snooze: 0 }; await put('settings', state.prefs);
     backupNeedsGrant = false; if (msg) toast(msg); RENDER[currentView](); if (currentView !== 'home') renderHome();
@@ -1061,7 +1061,7 @@
     const w = await fh.createWritable(); await w.write(backupJSON()); await w.close();
     // 古いバックアップは最新12件だけ残す
     const names = [];
-    for await (const [name, hd] of backupDir.entries()) if (hd.kind === 'file' && (/^ana300-backup-\d{8}\.json$/.test(name) || /^300万メーター_\d{4}-\d{2}-\d{2}\.json$/.test(name))) names.push(name);
+    for await (const [name, hd] of backupDir.entries()) if (hd.kind === 'file' && (/^ana300-backup-\d{8}\.json$/.test(name) || /^300万メーター_\d{4}-\d{2}-\d{2}\.json$/.test(name) || /^ANA mission 300_\d{4}-\d{2}-\d{2}\.json$/.test(name))) names.push(name);
     names.sort((p, q) => p.replace(/\D/g, '').localeCompare(q.replace(/\D/g, ''))); for (const n of names.slice(0, Math.max(0, names.length - KEEP_BACKUPS))) await backupDir.removeEntry(n);
   }
   // 開いたとき・画面に戻ったとき・1時間ごとに呼ぶ。条件がそろえば黙って保存
@@ -1093,7 +1093,7 @@
     if (touch) {
       try {
         const file = new File([json], name, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '300万メーター バックアップ' }); await markBackedUp('バックアップを書き出しました'); return; }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'ANA mission 300 バックアップ' }); await markBackedUp('バックアップを書き出しました'); return; }
       } catch (e) { if (e && e.name === 'AbortError') { if (await bkAskSaved()) { await markBackedUp('バックアップを書き出しました'); } else toast('書き出しをやめました'); return; } }
     }
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' })); const a = document.createElement('a');
@@ -1213,7 +1213,7 @@
         <input type="file" id="importFile" accept="application/json" style="display:none;">
       </div>
       <div class="msg calm" style="font-size:12px;">制度の詳細や対象外の決済はANA公式情報を優先してください。アプリの数字は入力した累計と予定からの見込みです。</div>
-      <div style="text-align:center; padding:6px 0 20px; font-size:12px; color:var(--tertiary);">300万メーター v${APP_VERSION}</div>
+      <div style="text-align:center; padding:6px 0 20px; font-size:12px; color:var(--tertiary);">ANA mission 300 v${APP_VERSION}</div>
     `;
     bindSheetBar($('#settingsScroll'), renderSettings);
     const after = () => { renderSettings(); renderHome(); };

@@ -1,6 +1,6 @@
 {
-  "name": "300万メーター",
-  "short_name": "300万メーター",
+  "name": "ANA mission 300",
+  "short_name": "ANA mission 300",
   "description": "毎月末の累計と毎月確実に払う予定から、ANA 300万円にいつ届くかを年ごとに試算するアプリ",
   "start_url": "./",
   "scope": "./",
