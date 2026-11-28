@@ -59,7 +59,8 @@
   .refl-sec { font-size: 13px; font-weight: 700; color: var(--secondary); margin: 18px 4px 8px; }
   .refl-wrap { background: var(--card); border-radius: 14px; overflow: hidden; margin-bottom: 4px; }
   table.refl { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; table-layout: fixed; }
-  table.refl th:first-child, table.refl td:first-child { width: 32%; }
+  table.refl th:first-child, table.refl td:first-child { width: 29%; }
+  table.refl.two th:first-child, table.refl.two td:first-child { width: 32%; }
   table.refl th { background: rgba(11,61,145,.07); font-size: 11.5px; font-weight: 700; color: var(--secondary); text-align: left; padding: 8px 8px; }
   table.refl td { padding: 9px 8px; border-top: .5px solid var(--sep); word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
   table.refl td:first-child { white-space: nowrap; }
@@ -68,6 +69,12 @@
   table.refl tr.next td { background: rgba(21,86,184,.10); color: #0B3D91; font-weight: 700; }
   table.refl tr.last td { border-top: 1.5px solid rgba(11,61,145,.25); }
   table.refl td em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #fff; background: #1556B8; border-radius: 6px; padding: 1px 5px; margin-left: 5px; vertical-align: 1px; }
+  table.refl th.act, table.refl td.act { width: 19%; text-align: right; }
+  table.refl td.act { cursor: pointer; white-space: nowrap; }
+  table.refl td.act b { font-weight: 700; color: var(--ink); }
+  table.refl tr.past td.act b { color: var(--secondary); }
+  table.refl td.act i { font-style: normal; display: inline-block; width: 26px; height: 22px; line-height: 22px; text-align: center; border-radius: 7px; background: rgba(11,61,145,.07); color: #1556B8; font-weight: 700; }
+  .refl-hint { font-size: 11.5px; color: var(--tertiary); margin: 6px 4px 0; line-height: 1.5; }
   table.refl td em.ok { background: none; color: var(--tertiary); padding: 0; }
   table.refl.two td:first-child { width: 32%; }
   .refl-note { font-size: 12px; color: var(--secondary); line-height: 1.8; margin: 14px 4px 8px; }
@@ -270,7 +277,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.18.1';
+  const APP_VERSION = '2.19.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -952,7 +959,8 @@
       const now = lastDone ? `いま反映ずみ：ANAカード ${lastDone.cardTo ? '〜' + lastDone.cardTo + ' 利用分' : 'まだなし'}・ANA Pay 〜${lastDone.payTo} 利用分` : 'まだ反映された分はありません';
       status = `<b>次の反映は ${dueLabel(r.due)} まで（あと${days}日）</b><span>ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')}</span><span class="nowline">${now}</span>`;
     }
-    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td>${dueLabel(r.due)}${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td></tr>`).join('');
+    const acts = state.prefs.refl_actuals || {};
+    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td>${dueLabel(r.due)}${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${acts[r.due] != null ? `<b>${man(acts[r.due])}</b>` : '<i>＋</i>'}</td></tr>`).join('');
     const close = [[start, '年間集計開始'], [end, '年間集計終了'], [`${Y}-12-16`, '次年度の集計開始'], [`${Y + 1}-01-31`, '年間決済額の最終反映期限']]
       .map(([d, k]) => `<tr class="${d < t ? 'past' : ''}"><td>${dueLabel(d)}</td><td>${k}</td></tr>`).join('');
     const yb = `<div class="sheetbar">${ys.map(y => `<button data-ry="${y}" class="${y === Y ? 'on' : ''}"><b>${y}年利用分</b><span>${(y - 1) % 100}/12/16〜${y % 100}/12/15</span></button>`).join('')}</div>`;
@@ -960,7 +968,8 @@
       <div class="card refl-head"><div class="rh-y">${Y}年利用分</div><div class="rh-p">${dueLabel(start)}〜${dueLabel(end)}</div><div class="rh-n">${Y + 1}年度プレミアムステイタスに向けた集計期間</div></div>
       <div class="card refl-status">${status}</div>
       <div class="refl-sec">反映期限と、その日までに反映される利用分</div>
-      <div class="refl-wrap"><table class="refl"><thead><tr><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th></tr></thead><tbody>${tr}</tbody></table></div>
+      <div class="refl-wrap"><table class="refl"><thead><tr><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th><th class="act">確認した<br>実績</th></tr></thead><tbody>${tr}</tbody></table></div>
+      <div class="refl-hint">右の欄をタップすると、反映期限のあとに確認した利用実績（累計）を書きこめます。</div>
       <div class="refl-sec">年間実績の締め・確定</div>
       <div class="refl-wrap"><table class="refl two"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>${close}</tbody></table></div>
       <div class="refl-note">
@@ -972,7 +981,37 @@
         ・出典：ANA公式「ライフソリューションサービスご利用実績確認について」
       </div>`;
     $('#reflScroll').querySelectorAll('[data-ry]').forEach(b => b.onclick = () => { reflY = +b.dataset.ry; renderRefl(); });
+    $('#reflScroll').querySelectorAll('td.act').forEach(td => td.onclick = () => openActSheet(td.dataset.due, rows));
   }
+  function openActSheet(due, rows) {
+    const acts = state.prefs.refl_actuals || {}, cur = acts[due];
+    const r = rows.find(x => x.due === due), i = rows.indexOf(r);
+    const prev = rows.slice(0, i).reverse().find(x => acts[x.due] != null);
+    openSheet(`${dueLabel(due)} 反映分の実績`, `
+      <div class="field"><label>確認した利用実績（累計）</label>
+        <div class="inwrap"><input type="number" class="big" inputmode="decimal" step="0.1" id="ra" value="${cur != null ? yenToMan(cur) : ''}" placeholder="0"><span class="unit">万円</span></div>
+        <div class="prev-note" id="raNote">${prev ? `前回（${dueLabel(prev.due)} 反映分）は ${man(acts[prev.due])}円` : 'ANAの利用実績照会に出ている累計をそのまま入力'}</div>
+        <div class="hint">この時点で反映される分：ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')}</div>
+        ${lsLinkHTML(true)}
+      </div>
+      ${cur != null ? `<button class="del-btn" id="raDel">この実績を消す</button>` : ''}
+    `, async () => {
+      const raw = $('#ra').value.trim();
+      if (raw === '' || !validMoney(manToYen(raw))) { toast('金額を入れてください'); return false; }
+      await saveActs({ ...acts, [due]: manToYen(raw) }); renderRefl(); toast('記録しました');
+    });
+    const inp = $('#ra');
+    if (prev) inp.oninput = () => { const d = manToYen(inp.value) - acts[prev.due]; $('#raNote').innerHTML = `前回（${dueLabel(prev.due)} 反映分）は ${man(acts[prev.due])}円 → 今回 <b>${signMan(d)}円</b>`; };
+    const db = $('#raDel');
+    if (db) db.onclick = async () => { if (!(await uiAsk('この実績を消しますか？', '消す'))) return; closeSheet(); const n = { ...acts }; delete n[due]; await saveActs(n); renderRefl(); toast('消しました'); };
+    if (cur == null) setTimeout(() => inp.focus(), 350);
+  }
+  function mergeActs(local, inc) {   // 手元にある月は手元を優先、ない月だけ取り込む
+    const out = { ...(local || {}) };
+    for (const [k, v] of Object.entries(inc || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(v) && v >= 0 && out[k] == null) out[k] = v;
+    return out;
+  }
+  async function saveActs(a) { state.prefs = { ...state.prefs, refl_actuals: a }; await put('settings', state.prefs); }
 
   function renderPlan() {
     const bar = sheetBarHTML();
@@ -1420,8 +1459,14 @@
               validateRelations(merged);
               if (replaceEmpty) tx.objectStore('sheets').clear();
               for (const n of IMPORT_STORES) for (const r of merged[n]) tx.objectStore(n).put(r);
-              if (replaceEmpty) {
+              const inActs = data.prefs && data.prefs.refl_actuals && typeof data.prefs.refl_actuals === 'object' ? data.prefs.refl_actuals : null;
+              if (inActs && !replaceEmpty) {
                 const prefs = local.settings.find(s => s.id === 'prefs') || { id: 'prefs' };
+                tx.objectStore('settings').put({ ...prefs, refl_actuals: mergeActs(prefs.refl_actuals, inActs) });
+              }
+              if (replaceEmpty) {
+                const prefs0 = local.settings.find(s => s.id === 'prefs') || { id: 'prefs' };
+                const prefs = inActs ? { ...prefs0, refl_actuals: mergeActs(prefs0.refl_actuals, inActs) } : prefs0;
                 const activeSheet = data.prefs && merged.sheets.some(s => s.id === data.prefs.active_sheet) ? data.prefs.active_sheet : merged.sheets[0].id;
                 tx.objectStore('settings').put({ ...prefs, active_sheet: activeSheet, weekly_backup: data.prefs?.weekly_backup === true, last_backup: 0, backup_snooze: 0 });
               }
