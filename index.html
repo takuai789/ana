@@ -81,6 +81,29 @@
   .refl-hint { font-size: 11.5px; color: var(--tertiary); margin: 6px 4px 0; line-height: 1.5; }
   table.refl td em.ok { background: none; color: var(--tertiary); padding: 0; }
   table.refl.two td:first-child { width: 32%; }
+  .verify-head b { display: block; font-size: 16px; color: var(--ink); }
+  .verify-head span { display: block; font-size: 12.5px; color: var(--secondary); margin-top: 3px; }
+  .vlegend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--secondary); margin: 10px 4px 0; }
+  .vlegend i { font-style: normal; margin-right: 4px; }
+  .vb { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 800; font-style: normal; }
+  .vb.ok { background: rgba(22,163,74,.14); color: #15803D; }
+  .vb.ng { background: rgba(220,38,38,.12); color: #C81E1E; }
+  .vb.cond { background: rgba(234,138,0,.15); color: #B45309; }
+  .vb.unk { background: rgba(120,120,128,.14); color: var(--secondary); }
+  table.refl.verify th:first-child, table.refl.verify td:first-child { width: 38%; }
+  table.refl.verify td { vertical-align: top; }
+  table.refl.verify td:first-child { font-weight: 600; }
+  table.refl.verify td small { display: block; font-size: 10.5px; color: var(--secondary); line-height: 1.45; margin-top: 3px; font-weight: 500; }
+  .vmine-h { display: flex; justify-content: space-between; align-items: center; }
+  .vmine-h button { border: 0; background: rgba(11,61,145,.08); color: #1556B8; font: inherit; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+  .vmine-empty { background: var(--card); border-radius: 14px; padding: 14px; font-size: 12.5px; color: var(--secondary); line-height: 1.6; }
+  table.refl.verify td small.vdt { color: var(--tertiary); }
+  .vpick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .vpick button { border: 0; border-radius: 10px; padding: 10px 2px; font: inherit; font-size: 12.5px; font-weight: 700; background: var(--card); color: var(--secondary); cursor: pointer; }
+  .vpick button.on.ok { background: rgba(22,163,74,.16); color: #15803D; }
+  .vpick button.on.ng { background: rgba(220,38,38,.13); color: #C81E1E; }
+  .vpick button.on.cond { background: rgba(234,138,0,.17); color: #B45309; }
+  .vpick button.on.unk { background: rgba(120,120,128,.18); color: var(--ink); }
   .refl-note { font-size: 12px; color: var(--secondary); line-height: 1.8; margin: 14px 4px 8px; }
   .tap { cursor: pointer; }
   .sec-label { font-size: 12px; font-weight: 600; color: var(--secondary); margin: 6px 2px 8px; }
@@ -249,6 +272,10 @@
     <div class="navbar"><span style="width:34px;"></span><span class="title">利用実績</span><span style="width:34px;"></span></div>
     <div class="scroll" id="reflScroll"></div>
   </div>
+  <div id="view-verify" class="view">
+    <div class="navbar"><span style="width:34px;"></span><span class="title">検証</span><button class="icon-btn" id="verifyAdd" aria-label="自分の記載を追加">＋</button></div>
+    <div class="scroll" id="verifyScroll"></div>
+  </div>
   <div id="view-tasks" class="view">
     <div class="navbar"><span style="width:34px;"></span><span class="title">やること</span><span style="width:34px;"></span></div>
     <div class="scroll" id="tasksScroll"></div>
@@ -263,6 +290,7 @@
     <button class="tab" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><span>記録</span></button>
     <button class="tab" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4M8.5 14.5l2.2 2.2 4.8-4.8"/></svg><span>予定</span></button>
     <button class="tab" data-v="refl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/><path d="M3.5 4.5v4h4"/></svg><span>利用実績</span></button>
+    <button class="tab" data-v="verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="m7.8 10.6 2 2 3.6-3.8"/></svg><span>検証</span></button>
     <button class="tab" data-v="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>やること</span></button>
     <button class="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>設定</span></button>
   </div>
@@ -281,7 +309,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.20.1';
+  const APP_VERSION = '2.23.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -1387,8 +1415,71 @@
   $('#logAdd').onclick = () => openSnapSheet(null);
   $('#planAdd').onclick = () => openFixedSheet(null);
 
+  // ===================== 検証（自分で確かめた、ANAカード利用時の判定・マイル付与の記録） =====================
+  // 記号：ok=対象/付与あり ng=対象外/付与なし cond=条件つき unk=未確認
+  const VMARK = { ok: '○', ng: '×', cond: '△', unk: '？' };
+  function renderVerify() {
+    const cell = (v) => `<span class="vb ${v[0]}">${VMARK[v[0]]}</span>${v[1] ? `<small>${esc(v[1])}</small>` : ''}`;
+    const mine = (state.prefs.verify_mine || []).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    $('#verifyScroll').innerHTML = `
+      <div class="card verify-head"><b>ANAカードで払うとき</b><span>300万円の判定に入るか／マイル・ポイントが付くかを、自分で確かめた結果として記録します</span></div>
+      <div class="vlegend"><span><i class="vb ok">○</i>対象・付与あり</span><span><i class="vb ng">×</i>対象外・なし</span><span><i class="vb cond">△</i>条件つき</span><span><i class="vb unk">？</i>未確認</span></div>
+      <div class="refl-sec vmine-h"><span>確かめたこと</span><button id="vMineAdd">＋ 追加</button></div>
+      ${mine.length ? `<div class="refl-wrap"><table class="refl verify"><thead><tr><th>決済の種類</th><th>300万円</th><th>マイル等</th></tr></thead><tbody>
+        ${mine.map(x => `<tr class="tap" data-vm="${esc(x.id)}"><td>${esc(x.k)}${x.memo ? `<small>${esc(x.memo)}</small>` : ''}${x.date ? `<small class="vdt">${x.date.replace(/-0?/g, '/').replace(/^(\d{4})\//, '$1/')} 確認</small>` : ''}</td><td>${cell(x.s3)}</td><td>${cell(x.mi)}</td></tr>`).join('')}
+      </tbody></table></div><div class="refl-hint">行をタップすると直せます。</div>` : `<div class="vmine-empty">カード会社に問い合わせた結果や、明細で確かめたことを書き足せます。</div>`}
+      <div class="refl-note">制度やカード会社の規約は変わるので、確かめた日も残しておくと安心です。</div>`;
+    $('#vMineAdd').onclick = () => openVerifySheet(null);
+    $('#verifyScroll').querySelectorAll('[data-vm]').forEach(tr => tr.onclick = () => openVerifySheet((state.prefs.verify_mine || []).find(x => x.id === tr.dataset.vm)));
+  }
+  $('#verifyAdd').onclick = () => openVerifySheet(null);
+  const VLABEL = { ok: '○ 対象', ng: '× 対象外', cond: '△ 条件つき', unk: '？ 未確認' };
+  function openVerifySheet(x) {
+    const v = x || { k: '', s3: ['unk', ''], mi: ['unk', ''], memo: '', date: todayISO() };
+    const pick = (id, cur) => `<div class="vpick" id="${id}">${['ok', 'ng', 'cond', 'unk'].map(k => `<button type="button" data-k="${k}" class="${cur === k ? 'on ' + k : ''}">${VLABEL[k]}</button>`).join('')}</div>`;
+    openSheet(x ? '記載を直す' : '自分の記載を追加', `
+      <div class="field"><label>決済の種類</label><input type="text" id="vk" value="${esc(v.k)}" placeholder="例：Amazonギフトカードのチャージ"></div>
+      <div class="sec-label" style="margin-top:14px">300万円の判定</div>${pick('vs3', v.s3[0])}
+      <div class="field"><label>ひとこと（任意）</label><input type="text" id="vs3n" value="${esc(v.s3[1] || '')}" placeholder="明細で確認 など"></div>
+      <div class="sec-label" style="margin-top:14px">マイル・ポイント</div>${pick('vmi', v.mi[0])}
+      <div class="field"><label>ひとこと（任意）</label><input type="text" id="vmin" value="${esc(v.mi[1] || '')}" placeholder="200円=1マイル など"></div>
+      <div class="field" style="margin-top:14px"><label>メモ（任意）</label><input type="text" id="vmemo" value="${esc(v.memo || '')}" placeholder="問い合わせ先・根拠など"></div>
+      <div class="field"><label>確認日</label><input type="date" id="vdate" value="${esc(v.date || todayISO())}"></div>
+      ${x ? '<button class="del-btn" id="vDel">この記載を消す</button>' : ''}`, async () => {
+      const k = $('#vk').value.trim();
+      if (!k) { toast('決済の種類を入れてください'); return false; }
+      const sel = (id) => ($('#' + id + ' .on') || {}).dataset?.k || 'unk';
+      const row = { id: x ? x.id : 'vm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), k,
+        s3: [sel('vs3'), $('#vs3n').value.trim()], mi: [sel('vmi'), $('#vmin').value.trim()],
+        memo: $('#vmemo').value.trim(), date: $('#vdate').value || todayISO(), updatedAt: Date.now() };
+      const list = (state.prefs.verify_mine || []).filter(y => y.id !== row.id).concat(row);
+      await saveMine(list); renderVerify(); toast(x ? '直しました' : '追加しました');
+    });
+    $$('#sheetBody .vpick').forEach(g => g.onclick = (e) => {
+      const b = e.target.closest('button[data-k]'); if (!b) return;
+      g.querySelectorAll('button').forEach(o => o.className = o === b ? 'on ' + o.dataset.k : '');
+    });
+    const del = $('#vDel');
+    if (del) del.onclick = async () => {
+      if (!(await uiAsk('この記載を消しますか？', '消す'))) return;
+      closeSheet(); await saveMine((state.prefs.verify_mine || []).filter(y => y.id !== x.id)); renderVerify(); toast('消しました');
+    };
+    if (!x) setTimeout(() => $('#vk').focus(), 350);
+  }
+  async function saveMine(list) { state.prefs = { ...state.prefs, verify_mine: list }; await put('settings', state.prefs); }
+  function mergeMine(local, inc) {   // 同じidは更新日時が新しいほうを採用
+    const map = new Map((local || []).map(x => [x.id, x]));
+    for (const x of (Array.isArray(inc) ? inc : [])) {
+      if (!x || typeof x.id !== 'string' || typeof x.k !== 'string' || !Array.isArray(x.s3) || !Array.isArray(x.mi)) continue;
+      const ok = (a) => [['ok', 'ng', 'cond', 'unk'].includes(a[0]) ? a[0] : 'unk', String(a[1] || '').slice(0, 200)];
+      const row = { id: x.id.slice(0, 40), k: x.k.slice(0, 120), s3: ok(x.s3), mi: ok(x.mi), memo: String(x.memo || '').slice(0, 300), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '', updatedAt: +x.updatedAt || 0 };
+      const old = map.get(row.id); if (!old || row.updatedAt > (old.updatedAt || 0)) map.set(row.id, row);
+    }
+    return [...map.values()].slice(0, 500);
+  }
+
   // ===================== nav =====================
-  const RENDER = { home: renderHome, log: renderLog, plan: renderPlan, refl: renderRefl, tasks: renderTasks, settings: renderSettings };
+  const RENDER = { home: renderHome, log: renderLog, plan: renderPlan, refl: renderRefl, verify: renderVerify, tasks: renderTasks, settings: renderSettings };
   let currentView = 'home';
   function renderAll() { RENDER[currentView](); if (currentView !== 'home') renderHome(); }
   function switchView(v) {
@@ -1476,13 +1567,19 @@
               if (replaceEmpty) tx.objectStore('sheets').clear();
               for (const n of IMPORT_STORES) for (const r of merged[n]) tx.objectStore(n).put(r);
               const inActs = data.prefs && data.prefs.refl_actuals && typeof data.prefs.refl_actuals === 'object' ? data.prefs.refl_actuals : null;
-              if (inActs && !replaceEmpty) {
+              const inMine = data.prefs && Array.isArray(data.prefs.verify_mine) ? data.prefs.verify_mine : null;
+              if ((inActs || inMine) && !replaceEmpty) {
                 const prefs = local.settings.find(s => s.id === 'prefs') || { id: 'prefs' };
-                tx.objectStore('settings').put({ ...prefs, refl_actuals: mergeActs(prefs.refl_actuals, inActs) });
+                const np = { ...prefs };
+                if (inActs) np.refl_actuals = mergeActs(prefs.refl_actuals, inActs);
+                if (inMine) np.verify_mine = mergeMine(prefs.verify_mine, inMine);
+                tx.objectStore('settings').put(np);
               }
               if (replaceEmpty) {
                 const prefs0 = local.settings.find(s => s.id === 'prefs') || { id: 'prefs' };
-                const prefs = inActs ? { ...prefs0, refl_actuals: mergeActs(prefs0.refl_actuals, inActs) } : prefs0;
+                const prefs = { ...prefs0 };
+                if (inActs) prefs.refl_actuals = mergeActs(prefs0.refl_actuals, inActs);
+                if (inMine) prefs.verify_mine = mergeMine(prefs0.verify_mine, inMine);
                 const activeSheet = data.prefs && merged.sheets.some(s => s.id === data.prefs.active_sheet) ? data.prefs.active_sheet : merged.sheets[0].id;
                 tx.objectStore('settings').put({ ...prefs, active_sheet: activeSheet, weekly_backup: data.prefs?.weekly_backup === true, last_backup: 0, backup_snooze: 0 });
               }
