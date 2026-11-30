@@ -309,7 +309,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.23.0';
+  const APP_VERSION = '2.24.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -402,14 +402,14 @@
       await put('sheets', first); sheets = [first];
     }
     sheets.sort((a, b) => a.period_start < b.period_start ? -1 : 1);
-    // 期間が終わっていないシートを常に3枚（今年分・翌年分・翌々年分）
+    // 期間が終わっていないシートを常に2枚（今年分・翌年分）。以前に作った翌々年分はデータとして残し、表示しない
     const t = todayISO();
     let active = sheets.filter(s => s.period_end >= t);
     const fixed = await getAll('fixed');
     for (const f of fixed) if (!f.sheetId) { f.sheetId = (active[0] || sheets[sheets.length - 1]).id; await put('fixed', f); }
     const oneoffs = await getAll('oneoffs');
     let generated = 0;
-    while (active.length < 3) {
+    while (active.length < 2) {
       if (++generated > 303) throw new Error('判定期間を確認してください');
       const prev = sheets[sheets.length - 1];
       if (!validDate(prev.period_end)) throw new Error('判定期間が不正です');
@@ -425,7 +425,7 @@
       }
     }
     state.sheets = sheets;
-    state.activeList = active;
+    state.activeList = active.slice(0, 2);
     state.archived = sheets.filter(s => s.period_end < t).reverse();
 
     // 旧データ（sheetIdなし）を該当シートへ移す
@@ -433,7 +433,7 @@
     for (const s of snaps) if (!s.sheetId) { const sh = sheets.find(x => s.date >= x.period_start && s.date <= x.period_end) || active[0]; s.sheetId = sh.id; await put('snapshots', s); }
     state.allSnaps = snaps; state.allFixed = fixed; state.allOneoffs = oneoffs;
 
-    const aid = active.some(s => s.id === state.prefs.active_sheet) ? state.prefs.active_sheet : active[0].id;
+    const aid = state.activeList.some(s => s.id === state.prefs.active_sheet) ? state.prefs.active_sheet : active[0].id;
     state.settings = sheets.find(s => s.id === aid);
     state.snaps = snaps.filter(s => s.sheetId === aid).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
     state.fixed = fixed.filter(f => f.sheetId === aid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -443,8 +443,8 @@
     state.allTasks = tasks;
     state.tasks = tasks.filter(t => t.sheetId === aid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }
-  const SHEET_NAMES = ['今年分', '翌年分', '翌々年分'];
-  function sheetName(sh) { const i = state.activeList.findIndex(x => x.id === sh.id); return i >= 0 && i < 3 ? SHEET_NAMES[i] : `${fromISO(sh.period_end).getFullYear()}年分`; }
+  const SHEET_NAMES = ['今年分', '翌年分'];
+  function sheetName(sh) { const i = state.activeList.findIndex(x => x.id === sh.id); return i >= 0 && i < 2 ? SHEET_NAMES[i] : `${fromISO(sh.period_end).getFullYear()}年分`; }
   const useYear = (sh) => fromISO(sh.period_end).getFullYear();
   const sheetSpan = (sh) => { const a = fromISO(sh.period_start), b = fromISO(sh.period_end); return `${a.getFullYear() % 100}/${a.getMonth() + 1}〜${b.getFullYear() % 100}/${b.getMonth() + 1}`; };
   const isCurrentSheet = () => state.activeList[0] && state.settings.id === state.activeList[0].id;
@@ -467,7 +467,7 @@
   }
 
   function sheetBarHTML() {
-    return `<div class="sheetbar">${state.activeList.slice(0, 3).map((sh, i) =>
+    return `<div class="sheetbar">${state.activeList.slice(0, 2).map((sh, i) =>
       `<button data-sheet="${esc(sh.id)}" class="${sh.id === state.settings.id ? 'on' : ''}"><b>${SHEET_NAMES[i]}</b><em>（${useYear(sh)}年利用分）</em><span>${sheetSpan(sh)}</span></button>`).join('')}</div>`;
   }
   function bindSheetBar(root, rerender) {
@@ -1376,7 +1376,7 @@
       <div style="font-size:11px; color:var(--tertiary); margin:-4px 2px 12px; line-height:1.5;">ANAの公式ページを開きます。制度や対象の利用は変わることがあるので、最新の内容はリンク先で確認してください。</div>
 
       <div class="sec-label">アーカイブ（期間が終わった年）</div>
-      ${arch || `<div class="msg calm" style="font-size:12.5px;">判定期間が終わったシートは自動でここに移り、概要だけ見られます。そのときは新しい「翌々年分」が自動で追加されます。</div>`}
+      ${arch || `<div class="msg calm" style="font-size:12.5px;">判定期間が終わったシートは自動でここに移り、概要だけ見られます。そのときは「翌年分」が「今年分」になり、新しい「翌年分」が自動で追加されます。</div>`}
 
       ${backupSettingsHTML()}
       <div class="sec-label">データ</div>
