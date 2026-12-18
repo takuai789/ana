@@ -85,6 +85,15 @@
   table.refl.staged th { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
   table.refl.staged td:nth-child(2) { font-weight: 700; }
   table.refl.staged td .dt { white-space: nowrap; }
+  table.refl.staged td.stg { cursor: pointer; position: relative; }
+  table.refl.staged td.stg.has::after { content: ''; position: absolute; top: 6px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #16A34A; }
+  .stg-note { font-size: 10.5px; color: var(--tertiary); margin: 6px 4px 0; line-height: 1.5; }
+  .sd-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .sd-row label { flex: 0 0 42%; font-size: 13.5px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sd-row .inwrap { flex: 1; }
+  .sd-total { display: flex; justify-content: space-between; border-top: .5px solid var(--sep); padding-top: 10px; margin-top: 4px; font-size: 13px; color: var(--secondary); font-weight: 700; }
+  .sd-total b { color: var(--ink); font-size: 16px; }
+  .sd-sub { font-size: 12px; font-weight: 700; color: var(--secondary); margin: 14px 0 8px; }
   table.refl.staged td.stg { font-size: 8.5px; font-weight: 700; color: var(--secondary); line-height: 1.1; letter-spacing: .02em; }
   table.refl.staged td.stg b { display: block; font-size: 15px; font-weight: 800; color: var(--ink); margin-top: 1px; }
   table.refl.staged tr.past td.stg b { color: var(--tertiary); }
@@ -320,7 +329,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.25.0';
+  const APP_VERSION = '2.26.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -1012,7 +1021,7 @@
       const left = v >= target ? '<small class="g">達成</small>' : `<small>あと${yen(target - v)}</small>`;
       return `<b>${yen(v)}</b>${diff}${left}`;
     };
-    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td class="stg">stage<b>${i}</b></td><td><span class="dt">${dueLabel(r.due)}</span>${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${actCell(r, i)}</td></tr>`).join('');
+    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td class="stg${stageHas(r.due) ? ' has' : ''}" data-stage="${i}" data-sdue="${r.due}">stage<b>${i}</b></td><td><span class="dt">${dueLabel(r.due)}</span>${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${actCell(r, i)}</td></tr>`).join('');
     const close = [[start, '年間集計開始'], [end, '年間集計終了'], [`${Y}-12-16`, '次年度の集計開始'], [`${Y + 1}-01-31`, '年間決済額の最終反映期限']]
       .map(([d, k]) => `<tr class="${d < t ? 'past' : ''}"><td>${dueLabel(d)}</td><td>${k}</td></tr>`).join('');
     const yb = `<div class="sheetbar">${ys.map(y => `<button data-ry="${y}" class="${y === Y ? 'on' : ''}"><b>${y}年利用分</b><span>${(y - 1) % 100}/12/16〜${y % 100}/12/15</span></button>`).join('')}</div>`;
@@ -1021,6 +1030,7 @@
       <div class="card refl-status">${status}</div>
       <div class="refl-sec">反映期限と、その日までに反映される利用分</div>
       <div class="refl-wrap"><table class="refl staged"><thead><tr><th class="stg"></th><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th><th class="act">確認した<br>実績</th></tr></thead><tbody>${tr}</tbody></table></div>
+      <div class="stg-note">stage の番号を押すと、その期間の詳細（ANAカードごと・ANA Pay の金額）を書きこめます。緑の点は詳細ありの印です。</div>
       <div class="refl-hint">右の欄をタップすると、反映期限のあとに確認した利用実績（累計）を書きこめます。下に前回からの増えた分と、目標（${yen(target)}円）まであといくらかが出ます。</div>
       <div class="refl-sec">年間実績の締め・確定</div>
       <div class="refl-wrap"><table class="refl two"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>${close}</tbody></table></div>
@@ -1034,6 +1044,7 @@
       </div>`;
     $('#reflScroll').querySelectorAll('[data-ry]').forEach(b => b.onclick = () => { reflY = +b.dataset.ry; renderRefl(); });
     $('#reflScroll').querySelectorAll('td.act').forEach(td => td.onclick = () => openActSheet(td.dataset.due, rows));
+    $('#reflScroll').querySelectorAll('td.stg[data-sdue]').forEach(td => td.onclick = () => openStageSheet(+td.dataset.stage, td.dataset.sdue, rows));
   }
   const yen = (n) => (n || 0).toLocaleString('ja-JP');
   const signYen = (n) => (n >= 0 ? '+' : '−') + yen(Math.abs(n));
@@ -1060,6 +1071,79 @@
     const db = $('#raDel');
     if (db) db.onclick = async () => { if (!(await uiAsk('この実績を消しますか？', '消す'))) return; closeSheet(); const n = { ...acts }; delete n[due]; await saveActs(n); renderRefl(); toast('消しました'); };
     if (cur == null) setTimeout(() => inp.focus(), 350);
+  }
+  // ---------- stage ごとの詳細（任意）：prefs.stage_details = { 反映期限: { cards: { カードid: 円 }, pay: 円, memo, updatedAt } } ----------
+  // 所有ANAカードは prefs.ana_cards = [{ id, name }]（設定画面で登録）
+  const anaCards = () => Array.isArray(state.prefs.ana_cards) ? state.prefs.ana_cards : [];
+  const stageDet = (due) => (state.prefs.stage_details || {})[due] || null;
+  function stageHas(due) {
+    const d = stageDet(due); if (!d) return false;
+    return d.pay != null || !!d.memo || Object.values(d.cards || {}).some(v => v != null);
+  }
+  function openStageSheet(i, due, rows) {
+    const r = rows.find(x => x.due === due); if (!r) return;
+    const d = stageDet(due) || { cards: {} };
+    const cards = anaCards();
+    // カード未登録のときは「ANAカード（まとめて）」1つで入れられる
+    const list = cards.length ? cards : [{ id: '_all', name: 'ANAカード' }];
+    // 消したカードの金額が残っていれば、それも出す
+    Object.keys(d.cards || {}).forEach(id => { if (!list.some(c => c.id === id) && d.cards[id] != null) list.push({ id, name: '（削除したカード）' }); });
+    const inp = (id, v) => `<div class="inwrap"><input type="number" inputmode="numeric" step="1" data-sd="${id}" value="${v != null ? v : ''}" placeholder="—"><span class="unit">円</span></div>`;
+    openSheet(`stage${i}（${dueLabel(due)} 反映）`, `
+      <div class="hint" style="margin:0 0 10px">ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')} の利用分。わかる分だけ入れてください（空欄のままでもかまいません）。</div>
+      <div class="sd-sub">ANAカード</div>
+      ${list.map(c => `<div class="sd-row"><label>${esc(c.name)}</label>${inp('c:' + c.id, (d.cards || {})[c.id])}</div>`).join('')}
+      <div class="hint" style="margin:-2px 0 4px">${cards.length ? '持っているANAカードは、設定画面の「所有ANAカード」で追加・変更できます。' : '持っているANAカードを設定画面の「所有ANAカード」で登録すると、カードごとに分けて書けます。'}</div>
+      <div class="sd-sub">ANA Pay</div>
+      <div class="sd-row"><label>ANA Pay</label>${inp('pay', d.pay)}</div>
+      <div class="sd-total"><span>この stage の合計</span><b id="sdSum">—</b></div>
+      <div class="field" style="margin-top:14px"><label>メモ（任意）</label><input type="text" id="sdMemo" value="${esc(d.memo || '')}" placeholder="例：カードの反映がおそかった"></div>
+      ${stageHas(due) ? '<button class="del-btn" id="sdDel">この stage の詳細を消す</button>' : ''}
+    `, async () => {
+      const out = { cards: {}, pay: null, memo: $('#sdMemo').value.trim(), updatedAt: now() };
+      let bad = false;
+      $('#sheetBody').querySelectorAll('[data-sd]').forEach(el => {
+        const raw = el.value.trim(); if (raw === '') return;
+        const v = Math.round(parseNum(raw)); if (!validMoney(v)) { bad = true; return; }
+        if (el.dataset.sd === 'pay') out.pay = v; else out.cards[el.dataset.sd.slice(2)] = v;
+      });
+      if (bad) { toast('金額を確かめてください'); return false; }
+      const all = { ...(state.prefs.stage_details || {}) };
+      if (out.pay == null && !out.memo && !Object.keys(out.cards).length) delete all[due]; else all[due] = out;
+      state.prefs = { ...state.prefs, stage_details: all }; await put('settings', state.prefs);
+      renderRefl(); toast('保存しました');
+    });
+    const sum = () => {
+      let t = 0, any = false;
+      $('#sheetBody').querySelectorAll('[data-sd]').forEach(el => { const v = parseNum(el.value); if (el.value.trim() !== '' && Number.isFinite(v)) { t += v; any = true; } });
+      $('#sdSum').textContent = any ? yen(Math.round(t)) + '円' : '—';
+    };
+    $('#sheetBody').querySelectorAll('[data-sd]').forEach(el => el.oninput = sum); sum();
+    const del = $('#sdDel');
+    if (del) del.onclick = async () => {
+      if (!(await uiAsk(`stage${i} の詳細を消しますか？`, '消す'))) return;
+      const all = { ...(state.prefs.stage_details || {}) }; delete all[due];
+      state.prefs = { ...state.prefs, stage_details: all }; await put('settings', state.prefs);
+      closeSheet(); renderRefl(); toast('消しました');
+    };
+  }
+  function openCardSheet(id) {
+    const cards = anaCards(), c = id ? cards.find(x => x.id === id) : null;
+    openSheet(c ? 'ANAカードを編集' : 'ANAカードを追加', `
+      <div class="field"><label>カードの名前</label><input type="text" id="acName" value="${esc(c ? c.name : '')}" placeholder="例：ANA VISAワイドゴールド"></div>
+      ${c ? '<button class="del-btn" id="acDel">このカードを消す</button><div class="hint">消しても、stage の詳細に書いた金額は残ります。</div>' : ''}
+    `, async () => {
+      const name = $('#acName').value.trim(); if (!name) { toast('名前を入れてください'); return false; }
+      const next = c ? cards.map(x => x.id === c.id ? { ...x, name } : x) : cards.concat({ id: 'ac' + now().toString(36) + Math.random().toString(36).slice(2, 5), name });
+      state.prefs = { ...state.prefs, ana_cards: next }; await put('settings', state.prefs); renderSettings();
+    });
+    if (!c) setTimeout(() => $('#acName').focus(), 350);
+    const del = $('#acDel');
+    if (del) del.onclick = async () => {
+      if (!(await uiAsk(`「${c.name}」を消しますか？`, '消す'))) return;
+      state.prefs = { ...state.prefs, ana_cards: cards.filter(x => x.id !== c.id) }; await put('settings', state.prefs);
+      closeSheet(); renderSettings();
+    };
   }
   function mergeActs(local, inc) {   // 手元にある月は手元を優先、ない月だけ取り込む
     const out = { ...(local || {}) };
@@ -1377,6 +1461,11 @@
           <div class="hint">記録が1か月分たまるまでの試算に使います。以降は実績ペースで計算。</div></div>
       </div>
 
+      <div class="sec-label">所有ANAカード</div>
+      <div class="list">${anaCards().map(c => `<div class="row" data-acard="${c.id}"><div class="main"><div class="ttl">${esc(c.name)}</div></div><span style="color:var(--tertiary)">›</span></div>`).join('')}
+        <div class="row" id="acAdd" style="color:var(--navy);font-weight:700;">＋ ANAカードを追加</div></div>
+      <div style="font-size:11px; color:var(--tertiary); margin:-4px 2px 12px; line-height:1.5;">ここで登録したカードごとに、利用実績の stage 詳細で金額を書き分けられます。</div>
+
       <div class="sec-label">ANAの参考リンク</div>
       <div class="list">${ANA_LINKS.map(l => `
         <a class="row" href="${l.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:inherit; align-items:flex-start;">
@@ -1409,6 +1498,8 @@
     $('#ta').onchange = e => saveSheet({ target_amount: manToYen(e.target.value) }).then(renderHome);
     $('#am').onchange = e => saveSheet({ assumed_monthly: manToYen(e.target.value) }).then(renderHome);
     $('#btnExport').onclick = exportData;
+    $('#acAdd').onclick = () => openCardSheet(null);
+    $('#settingsScroll').querySelectorAll('[data-acard]').forEach(el => el.onclick = () => openCardSheet(el.dataset.acard));
     const wk = $('#wkToggle'); if (wk) wk.onclick = async () => { state.prefs = { ...state.prefs, weekly_backup: !state.prefs.weekly_backup, backup_snooze: 0 }; await put('settings', state.prefs); renderSettings(); };
     const pd = $('#pickDir'); if (pd) pd.onclick = chooseBackupFolder;
     $('#btnImport').onclick = () => $('#importFile').click();
@@ -1579,11 +1670,18 @@
               for (const n of IMPORT_STORES) for (const r of merged[n]) tx.objectStore(n).put(r);
               const inActs = data.prefs && data.prefs.refl_actuals && typeof data.prefs.refl_actuals === 'object' ? data.prefs.refl_actuals : null;
               const inMine = data.prefs && Array.isArray(data.prefs.verify_mine) ? data.prefs.verify_mine : null;
-              if ((inActs || inMine) && !replaceEmpty) {
+              const inCards = data.prefs && Array.isArray(data.prefs.ana_cards) ? data.prefs.ana_cards.filter(c => c && typeof c.id === 'string' && typeof c.name === 'string') : null;
+              const inStages = data.prefs && data.prefs.stage_details && typeof data.prefs.stage_details === 'object' ? data.prefs.stage_details : null;
+              const mergeExtra = (np, base) => {
+                if (inCards) { const ids = new Set((base.ana_cards || []).map(c => c.id)); np.ana_cards = (base.ana_cards || []).concat(inCards.filter(c => !ids.has(c.id))); }
+                if (inStages) { const o = { ...(base.stage_details || {}) }; for (const [k, v] of Object.entries(inStages)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object' && !o[k]) o[k] = v; np.stage_details = o; }
+              };
+              if ((inActs || inMine || inCards || inStages) && !replaceEmpty) {
                 const prefs = local.settings.find(s => s.id === 'prefs') || { id: 'prefs' };
                 const np = { ...prefs };
                 if (inActs) np.refl_actuals = mergeActs(prefs.refl_actuals, inActs);
                 if (inMine) np.verify_mine = mergeMine(prefs.verify_mine, inMine);
+                mergeExtra(np, prefs);
                 tx.objectStore('settings').put(np);
               }
               if (replaceEmpty) {
@@ -1591,6 +1689,7 @@
                 const prefs = { ...prefs0 };
                 if (inActs) prefs.refl_actuals = mergeActs(prefs0.refl_actuals, inActs);
                 if (inMine) prefs.verify_mine = mergeMine(prefs0.verify_mine, inMine);
+                mergeExtra(prefs, prefs0);
                 const activeSheet = data.prefs && merged.sheets.some(s => s.id === data.prefs.active_sheet) ? data.prefs.active_sheet : merged.sheets[0].id;
                 tx.objectStore('settings').put({ ...prefs, active_sheet: activeSheet, weekly_backup: data.prefs?.weekly_backup === true, last_backup: 0, backup_snooze: 0 });
               }
