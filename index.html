@@ -170,6 +170,17 @@
   .ls-link .ls-tx b { display: block; font-size: 14.5px; font-weight: 600; }
   .ls-link .ls-tx small { display: block; font-size: 11.5px; color: var(--secondary); margin-top: 1px; }
   .ls-link .ls-go { color: var(--navy); display: flex; }
+  /* ホームの「LSサービスの利用実績を確認」：蛍光の青でゆっくり点滅して目立たせる */
+  .ls-link:not(.compact) { position: relative; border: 1.5px solid #12B5FF; animation: lsGlow 1.6s ease-in-out infinite; }
+  .ls-link:not(.compact) .ls-ic { background: #12B5FF; color: #fff; animation: lsIc 1.6s ease-in-out infinite; }
+  .ls-link:not(.compact) .ls-tx b { color: #0077E6; }
+  .ls-link:not(.compact) .ls-go { color: #12B5FF; }
+  @keyframes lsGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(18,181,255,.0), 0 0 6px rgba(18,181,255,.35); border-color: rgba(18,181,255,.55); }
+    50% { box-shadow: 0 0 0 4px rgba(18,181,255,.18), 0 0 22px rgba(18,181,255,.75); border-color: #12B5FF; }
+  }
+  @keyframes lsIc { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25) drop-shadow(0 0 6px rgba(18,181,255,.9)); } }
+  @media (prefers-reduced-motion: reduce) { .ls-link:not(.compact), .ls-link:not(.compact) .ls-ic { animation: none; box-shadow: 0 0 14px rgba(18,181,255,.6); } }
   .ls-link.compact { padding: 11px 12px; margin: 10px 0 0; }
   .ls-link.compact .ls-ic { width: 28px; height: 28px; border-radius: 8px; }
   .ls-link.compact .ls-tx b { font-size: 13.5px; color: var(--navy); }
@@ -346,7 +357,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.27.0';
+  const APP_VERSION = '2.28.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
