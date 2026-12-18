@@ -78,6 +78,17 @@
   table.refl td.act small.g { color: #16A34A; }
   table.refl tr.past td.act b { color: var(--secondary); }
   table.refl td.act i { font-style: normal; display: inline-block; width: 26px; height: 22px; line-height: 22px; text-align: center; border-radius: 7px; background: rgba(11,61,145,.07); color: #1556B8; font-weight: 700; }
+  table.refl.staged th.stg, table.refl.staged td.stg { width: 10%; padding-left: 4px; padding-right: 0; text-align: center; }
+  table.refl.staged th:nth-child(2), table.refl.staged td:nth-child(2) { width: 24%; }
+  table.refl.staged th.act, table.refl.staged td.act { width: 19%; }
+  table.refl.staged td:nth-child(3), table.refl.staged td:nth-child(4) { font-size: 11px; padding-left: 4px; padding-right: 4px; }
+  table.refl.staged th { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+  table.refl.staged td:nth-child(2) { font-weight: 700; }
+  table.refl.staged td .dt { white-space: nowrap; }
+  table.refl.staged td.stg { font-size: 8.5px; font-weight: 700; color: var(--secondary); line-height: 1.1; letter-spacing: .02em; }
+  table.refl.staged td.stg b { display: block; font-size: 15px; font-weight: 800; color: var(--ink); margin-top: 1px; }
+  table.refl.staged tr.past td.stg b { color: var(--tertiary); }
+  table.refl.staged tr.next td.stg b { color: #0B3D91; }
   .refl-hint { font-size: 11.5px; color: var(--tertiary); margin: 6px 4px 0; line-height: 1.5; }
   table.refl td em.ok { background: none; color: var(--tertiary); padding: 0; }
   table.refl.two td:first-child { width: 32%; }
@@ -309,7 +320,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.24.0';
+  const APP_VERSION = '2.25.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -1001,7 +1012,7 @@
       const left = v >= target ? '<small class="g">達成</small>' : `<small>あと${yen(target - v)}</small>`;
       return `<b>${yen(v)}</b>${diff}${left}`;
     };
-    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td><span class="dt">${dueLabel(r.due)}</span>${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${actCell(r, i)}</td></tr>`).join('');
+    const tr = rows.map((r, i) => `<tr class="${r.due < t ? 'past' : i === nextI ? 'next' : ''}${r.last ? ' last' : ''}"><td class="stg">stage<b>${i}</b></td><td><span class="dt">${dueLabel(r.due)}</span>${i === nextI ? '<em>次</em>' : r.due < t ? '<em class="ok">✓</em>' : ''}</td><td>${r.card}</td><td>${r.pay}</td><td class="act" data-due="${r.due}">${actCell(r, i)}</td></tr>`).join('');
     const close = [[start, '年間集計開始'], [end, '年間集計終了'], [`${Y}-12-16`, '次年度の集計開始'], [`${Y + 1}-01-31`, '年間決済額の最終反映期限']]
       .map(([d, k]) => `<tr class="${d < t ? 'past' : ''}"><td>${dueLabel(d)}</td><td>${k}</td></tr>`).join('');
     const yb = `<div class="sheetbar">${ys.map(y => `<button data-ry="${y}" class="${y === Y ? 'on' : ''}"><b>${y}年利用分</b><span>${(y - 1) % 100}/12/16〜${y % 100}/12/15</span></button>`).join('')}</div>`;
@@ -1009,7 +1020,7 @@
       <div class="card refl-head"><div class="rh-y">${Y}年利用分</div><div class="rh-p">${dueLabel(start)}〜${dueLabel(end)}</div><div class="rh-n">${Y + 1}年度プレミアムステイタスに向けた集計期間</div></div>
       <div class="card refl-status">${status}</div>
       <div class="refl-sec">反映期限と、その日までに反映される利用分</div>
-      <div class="refl-wrap"><table class="refl"><thead><tr><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th><th class="act">確認した<br>実績</th></tr></thead><tbody>${tr}</tbody></table></div>
+      <div class="refl-wrap"><table class="refl staged"><thead><tr><th class="stg"></th><th>反映期限</th><th>ANAカード</th><th>ANA Pay</th><th class="act">確認した<br>実績</th></tr></thead><tbody>${tr}</tbody></table></div>
       <div class="refl-hint">右の欄をタップすると、反映期限のあとに確認した利用実績（累計）を書きこめます。下に前回からの増えた分と、目標（${yen(target)}円）まであといくらかが出ます。</div>
       <div class="refl-sec">年間実績の締め・確定</div>
       <div class="refl-wrap"><table class="refl two"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>${close}</tbody></table></div>
