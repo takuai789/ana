@@ -105,6 +105,15 @@
   table.refl .dt-m { display: inline-block; font-size: 9px; font-weight: 700; color: var(--secondary); margin-left: 3px; }
   table.refl.staged td.stg { cursor: pointer; position: relative; }
   table.refl.staged td.stg.has::after { content: ''; position: absolute; top: 6px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #16A34A; }
+  .sd-group { margin-bottom: 10px; }
+  .sd-name { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700; margin: 0 2px 5px; }
+  .sd-name b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sd-ent { display: grid; grid-template-columns: 138px minmax(0,1fr) 30px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .sd-ent .inwrap { min-width: 0; }
+  .sd-ent .sd-date { width: 100%; min-width: 0; height: 42px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #D9D9DE; border-radius: 10px; padding: 0 6px; -webkit-appearance: none; appearance: none; }
+  .sd-ent .sd-amt { width: 100%; min-width: 0; }
+  .sd-x { width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(0,0,0,.06); color: var(--secondary); font-size: 17px; line-height: 1; cursor: pointer; }
+  .sd-add { border: 0; background: none; color: #0B3D91; font: inherit; font-size: 13px; font-weight: 700; padding: 4px 2px; cursor: pointer; }
   .stg-note { font-size: 10.5px; color: var(--tertiary); margin: 6px 4px 0; line-height: 1.5; }
   .sd-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .sd-row label { flex: 0 0 42%; font-size: 13.5px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -358,7 +367,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const now = () => Date.now();
 
-  const APP_VERSION = '2.29.0';
+  const APP_VERSION = '2.30.0';
   // 毎月見るANAの実績確認ページ（LSサービス ご利用実績確認）
   const ANA_LS_URL = 'https://www.ana.co.jp/ja/jp/amc/premium/overview/status-life/cycle/';
   // 参考リンク集（設定タブに表示）
@@ -1072,7 +1081,7 @@
       <div class="card refl-status">${status}</div>
       <div class="refl-sec">反映日（目安）と、その日までに反映される利用分</div>
       <div class="refl-wrap"><table class="refl staged"><thead><tr><th class="stg"></th><th>反映日<span style="font-size:9.5px;font-weight:600;opacity:.8">（目安）</span></th><th>ANAカード</th><th>ANA Pay</th><th class="calc">記入した<br>内容での<br>実績</th><th class="act">確認した<br>実績</th></tr></thead><tbody>${tr}</tbody></table></div>
-      <div class="stg-note">stage の番号を押すと、その期間の詳細（ANAカードごと・ANA Pay の金額）を書きこめます。緑の点は詳細ありの印です。「記入した内容での実績」は、詳細に書いた金額を stage0 から足した累計（手計算）で、下の小さい数字はその stage の分です。確認した実績があれば、くらべた差も出ます。</div>
+      <div class="stg-note">stage の番号を押すと、その期間の詳細（ANAカードごと・ANA Pay の金額。何回でも追加可）を書きこめます。緑の点は詳細ありの印です。「記入した内容での実績」は、詳細に書いた金額を stage0 から足した累計（手計算）で、下の小さい数字はその stage の分です。確認した実績があれば、くらべた差も出ます。</div>
       <div class="refl-hint">右の欄をタップすると、反映日（目安）のあとに確認した利用実績（累計）を書きこめます。下に前回からの増えた分と、目標（${yen(target)}円）まであといくらかが出ます。</div>
       <div class="refl-sec">年間実績の締め・確定</div>
       <div class="refl-wrap"><table class="refl two"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>${close}</tbody></table></div>
@@ -1115,7 +1124,8 @@
     if (db) db.onclick = async () => { if (!(await uiAsk('この実績を消しますか？', '消す'))) return; closeSheet(); const n = { ...acts }; delete n[due]; await saveActs(n); renderRefl(); toast('消しました'); };
     if (cur == null) setTimeout(() => inp.focus(), 350);
   }
-  // ---------- stage ごとの詳細（任意）：prefs.stage_details = { 反映期限: { cards: { カードid: 円 }, pay: 円, memo, updatedAt } } ----------
+  // ---------- stage ごとの詳細（任意）：prefs.stage_details = { 反映期限: { cards: { カードid: 円 }, pay: 円, entries, memo, updatedAt } } ----------
+  // entries = [{ to: 'c:カードid' | 'pay', date: 'YYYY-MM-DD' か '', amount: 円 }]（1回ずつの記録）。cards と pay はその合計
   // 所有ANAカードは prefs.ana_cards = [{ id, name }]（設定画面で登録）
   const anaCards = () => Array.isArray(state.prefs.ana_cards) ? state.prefs.ana_cards : [];
   const stageDet = (due) => (state.prefs.stage_details || {})[due] || null;
@@ -1131,37 +1141,72 @@
     const list = cards.length ? cards : [{ id: '_all', name: 'ANAカード' }];
     // 消したカードの金額が残っていれば、それも出す
     Object.keys(d.cards || {}).forEach(id => { if (!list.some(c => c.id === id) && d.cards[id] != null) list.push({ id, name: '（削除したカード）' }); });
-    const inp = (id, v) => `<div class="inwrap"><input type="number" inputmode="numeric" step="1" data-sd="${id}" value="${v != null ? v : ''}" placeholder="—"><span class="unit">円</span></div>`;
+    // 1回ずつの記録。前の版で入れた合計だけのデータは、日付なしの1回分にする
+    const entries = Array.isArray(d.entries) ? d.entries.slice() : [
+      ...Object.entries(d.cards || {}).filter(([, v]) => v != null).map(([id, v]) => ({ to: 'c:' + id, date: '', amount: v })),
+      ...(d.pay != null ? [{ to: 'pay', date: '', amount: d.pay }] : []),
+    ];
+    const row = (to, e) => `<div class="sd-ent" data-to="${esc(to)}">
+      <input type="date" class="sd-date" value="${e && e.date ? e.date : ''}" aria-label="日付">
+      <div class="inwrap"><input type="number" inputmode="numeric" step="1" class="sd-amt" value="${e && e.amount != null ? e.amount : ''}" placeholder="—"><span class="unit">円</span></div>
+      <button type="button" class="sd-x" aria-label="この回を消す">×</button></div>`;
+    const group = (to, name) => {
+      const es = entries.filter(e => e.to === to);
+      return `<div class="sd-group"><div class="sd-name"><span>${esc(name)}</span><b data-gsum="${esc(to)}">—</b></div>
+        <div data-rows="${esc(to)}">${es.length ? es.map(e => row(to, e)).join('') : row(to, null)}</div>
+        <button type="button" class="sd-add" data-add="${esc(to)}">＋ もう1回分を追加</button></div>`;
+    };
     openSheet(`stage${i}（${reflShort(due)} 反映）`, `
-      <div class="hint" style="margin:0 0 10px">ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')} の利用分。わかる分だけ入れてください（空欄のままでもかまいません）。</div>
+      <div class="hint" style="margin:0 0 10px">ANAカード ${r.card.replace('<br>', '')}／ANA Pay ${r.pay.replace('<br>', '')} の利用分。確認するたびに何回でも足せます。日付は空欄でもかまいません。</div>
       <div class="sd-sub">ANAカード</div>
-      ${list.map(c => `<div class="sd-row"><label>${esc(c.name)}</label>${inp('c:' + c.id, (d.cards || {})[c.id])}</div>`).join('')}
+      ${list.map(c => group('c:' + c.id, c.name)).join('')}
       <div class="hint" style="margin:-2px 0 4px">${cards.length ? '持っているANAカードは、設定画面の「所有ANAカード」で追加・変更できます。' : '持っているANAカードを設定画面の「所有ANAカード」で登録すると、カードごとに分けて書けます。'}</div>
       <div class="sd-sub">ANA Pay</div>
-      <div class="sd-row"><label>ANA Pay</label>${inp('pay', d.pay)}</div>
+      ${group('pay', 'ANA Pay')}
       <div class="sd-total"><span>この stage の合計</span><b id="sdSum">—</b></div>
       <div class="field" style="margin-top:14px"><label>メモ（任意）</label><input type="text" id="sdMemo" value="${esc(d.memo || '')}" placeholder="例：カードの反映がおそかった"></div>
       ${stageHas(due) ? '<button class="del-btn" id="sdDel">この stage の詳細を消す</button>' : ''}
     `, async () => {
-      const out = { cards: {}, pay: null, memo: $('#sdMemo').value.trim(), updatedAt: now() };
+      const out = { cards: {}, pay: null, entries: [], memo: $('#sdMemo').value.trim(), updatedAt: now() };
       let bad = false;
-      $('#sheetBody').querySelectorAll('[data-sd]').forEach(el => {
-        const raw = el.value.trim(); if (raw === '') return;
+      $('#sheetBody').querySelectorAll('.sd-ent').forEach(el => {
+        const raw = el.querySelector('.sd-amt').value.trim(); if (raw === '') return;
         const v = Math.round(parseNum(raw)); if (!validMoney(v)) { bad = true; return; }
-        if (el.dataset.sd === 'pay') out.pay = v; else out.cards[el.dataset.sd.slice(2)] = v;
+        const to = el.dataset.to;
+        out.entries.push({ to, date: el.querySelector('.sd-date').value || '', amount: v });
+        if (to === 'pay') out.pay = (out.pay || 0) + v; else { const id = to.slice(2); out.cards[id] = (out.cards[id] || 0) + v; }
       });
       if (bad) { toast('金額を確かめてください'); return false; }
       const all = { ...(state.prefs.stage_details || {}) };
-      if (out.pay == null && !out.memo && !Object.keys(out.cards).length) delete all[due]; else all[due] = out;
+      if (!out.entries.length && !out.memo) delete all[due]; else all[due] = out;
       state.prefs = { ...state.prefs, stage_details: all }; await put('settings', state.prefs);
       renderRefl(); toast('保存しました');
     });
     const sum = () => {
-      let t = 0, any = false;
-      $('#sheetBody').querySelectorAll('[data-sd]').forEach(el => { const v = parseNum(el.value); if (el.value.trim() !== '' && Number.isFinite(v)) { t += v; any = true; } });
+      let t = 0, any = false; const g = {};
+      $('#sheetBody').querySelectorAll('.sd-ent').forEach(el => {
+        const inp = el.querySelector('.sd-amt'), v = parseNum(inp.value);
+        if (inp.value.trim() !== '' && Number.isFinite(v)) { t += v; any = true; g[el.dataset.to] = (g[el.dataset.to] || 0) + v; }
+      });
+      $('#sheetBody').querySelectorAll('[data-gsum]').forEach(b => { const v = g[b.dataset.gsum]; b.textContent = v != null ? yen(Math.round(v)) + '円' : '—'; });
       $('#sdSum').textContent = any ? yen(Math.round(t)) + '円' : '—';
     };
-    $('#sheetBody').querySelectorAll('[data-sd]').forEach(el => el.oninput = sum); sum();
+    const bind = (el) => {
+      el.querySelector('.sd-amt').oninput = sum;
+      el.querySelector('.sd-x').onclick = () => {
+        // 最後の1行は消さずに空にする
+        if (el.parentElement.querySelectorAll('.sd-ent').length > 1) el.remove();
+        else el.querySelectorAll('input').forEach(x => x.value = '');
+        sum();
+      };
+    };
+    $('#sheetBody').querySelectorAll('.sd-ent').forEach(bind);
+    $('#sheetBody').querySelectorAll('[data-add]').forEach(btn => btn.onclick = () => {
+      const to = btn.dataset.add, box = btn.previousElementSibling;
+      box.insertAdjacentHTML('beforeend', row(to, { date: todayISO() }));
+      const el = box.lastElementChild; bind(el); el.querySelector('.sd-amt').focus();
+    });
+    sum();
     const del = $('#sdDel');
     if (del) del.onclick = async () => {
       if (!(await uiAsk(`stage${i} の詳細を消しますか？`, '消す'))) return;
